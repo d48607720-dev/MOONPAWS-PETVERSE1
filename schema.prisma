@@ -1,0 +1,32 @@
+generator client { provider = "prisma-client-js" }
+datasource db { provider = "postgresql" url = env("DATABASE_URL") }
+model Player {
+  id String @id @default(cuid())
+  telegramId String @unique
+  name String
+  level Int @default(1)
+  experience Int @default(0)
+  moonTokens Int @default(120)
+  sparks Int @default(5)
+  pet Pet?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+model Pet {
+  id String @id @default(cuid())
+  name String @default("Люми")
+  type String @default("Сияние")
+  level Int @default(1)
+  hp Int @default(30)
+  maxHp Int @default(30)
+  playerId String @unique
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+}
+model GameEvent {
+  id String @id @default(cuid())
+  playerId String
+  kind String
+  payload Json
+  createdAt DateTime @default(now())
+  @@index([playerId, createdAt])
+}
